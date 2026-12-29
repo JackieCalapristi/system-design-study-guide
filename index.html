@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drawn to Scale</title>
+  <meta name="description" content="A diagram-first system design interview study guide.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23ff6a00'/%3E%3Cpath d='M50 12 C53 40 60 47 88 50 C60 53 53 60 50 88 C47 60 40 53 12 50 C40 47 47 40 50 12Z' fill='%230a0a0a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="logo" href="#/">DRAWN TO SCALE<span class="dot">.</span></a>
+      <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><input id="q" type="search" placeholder="Search everything" aria-label="Search"><kbd>/</kbd></label>
+      <nav class="nav" id="nav" aria-label="Sections"></nav>
+      <div class="me" id="me"></div>
+    </aside>
+    <div class="main">
+      <div class="banner">
+        <button class="menu-btn" aria-label="Open menu">MENU</button>
+        <span class="tag">STUDY MODE</span>
+        <span>Draw the formula first: client → LB → servers → cache / DB.</span>
+        <a href="#/framework">See the framework</a>
+      </div>
+      <main class="page" id="page"></main>
+    </div>
+  </div>
+
+  <script src="js/diagram.js"></script>
+  <script src="js/data/reference.js"></script>
+  <script src="js/data/concepts.js"></script>
+  <script src="js/data/patterns.js"></script>
+  <script src="js/data/problems-a.js"></script>
+  <script src="js/data/problems-b.js"></script>
+  <script src="js/data/problems-c.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

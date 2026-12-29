@@ -1,0 +1,183 @@
+/* Framework, trade-offs, numbers, API patterns, resources. */
+window.SD = window.SD || {};
+
+SD.categories = [
+  { id: "storage", name: "Storage & Sharing", short: "Storage", color: "pink", blurb: "Store bytes and hand them back fast: short links, pastes, files, raw key-value." },
+  { id: "social", name: "Social & Media", short: "Social", color: "orange", blurb: "Timelines, photos, video: read-heavy fan-out problems with celebrity hot spots." },
+  { id: "realtime", name: "Messaging & Real-time", short: "Real-time", color: "yellow", blurb: "Persistent connections, presence, ordering and delivery guarantees." },
+  { id: "search", name: "Search & Ranking", short: "Search", color: "lilac", blurb: "Indexes, tries, crawlers and top-K counters." },
+  { id: "location", name: "Location & Maps", short: "Location", color: "mint", blurb: "Spatial indexes for static places and constantly moving things." },
+  { id: "commerce", name: "Commerce & Money", short: "Commerce", color: "pink", blurb: "Correctness first: inventory, reservations, ledgers and idempotency." },
+  { id: "infra", name: "Infrastructure & Platform", short: "Infra", color: "yellow", blurb: "The building blocks themselves, designed as systems: limiters, caches, queues, schedulers." },
+];
+
+SD.framework = {
+  formula: {
+    title: "The formula",
+    nodes: [
+      { id: "c", t: "client", c: 0, r: 1, label: "Client", sub: "web / mobile" },
+      { id: "dns", t: "cdn", c: 0, r: 0, label: "DNS + CDN" },
+      { id: "lb", t: "lb", c: 1, r: 1, label: "Load balancer" },
+      { id: "api", t: "service", c: 2, r: 1, label: "App servers", n: 3 },
+      { id: "svc", t: "service", c: 3, r: 0, label: "Services" },
+      { id: "q", t: "queue", c: 3, r: 2, label: "Queue" },
+      { id: "w", t: "worker", c: 4, r: 2, label: "Workers" },
+      { id: "cache", t: "cache", c: 4, r: 0, label: "Cache" },
+      { id: "db", t: "db", c: 4, r: 1, label: "Database", sub: "replicas + backups" },
+    ],
+    edges: [
+      ["c", "dns", "static", { dash: true }],
+      ["c", "lb", "", { step: 1 }],
+      ["lb", "api", "", { step: 2 }],
+      ["api", "svc", ""],
+      ["api", "db", "", { step: 3 }],
+      ["svc", "cache"],
+      ["api", "q", "async", { dash: true }],
+      ["q", "w", "", { dash: true }],
+    ],
+  },
+  steps: [
+    { min: "0–5", name: "Requirements", body: "Top 3 functional ('users can…') and 3–5 quantified non-functional (latency, availability, consistency, scale). Say what's out of scope. Estimate only where the number changes the design.", flex: 1.2 },
+    { min: "5–7", name: "Core entities", body: "List the nouns: User, Tweet, Follow. A first draft; fields come later.", flex: 0.8 },
+    { min: "7–12", name: "API", body: "4–6 endpoints, REST by default. Who calls what with which data. Optional: a numbered data flow for pipeline-style systems.", flex: 1 },
+    { min: "12–27", name: "High-level design", body: "Boxes and arrows that satisfy each API call. Draw the formula, then walk one write and one read end to end. Simple first.", flex: 2.2 },
+    { min: "27–40", name: "Deep dives", body: "Harden it against the non-functionals: the bottleneck, hot keys, failures, consistency. Trade-offs out loud.", flex: 1.8 },
+    { min: "40–45", name: "Wrap up", body: "Recap, what you'd monitor, and what you'd do with more time.", flex: 0.9 },
+  ],
+  checklist: [
+    "Clarify requirements: functional vs non-functional",
+    "Sketch scale: DAU, QPS, read:write ratio, storage",
+    "Name the core entities",
+    "Define the core API",
+    "Model the data and pick the store(s)",
+    "Draw client → LB → servers → services → cache / DB",
+    "Walk a write path and a read path",
+    "Find the bottleneck and scale it",
+    "Address single points of failure",
+    "Call out consistency vs availability choices",
+    "Name metrics, alerts and follow-ups",
+  ],
+  patterns: [
+    ["Load balancing", "Spread traffic: round robin, least connections, consistent hash.", "load-balancing"],
+    ["Caching", "Redis/Memcached, CDN for static, DNS TTLs.", "caching"],
+    ["Database scaling", "Vertical vs horizontal, sharding, read replicas.", "sharding"],
+    ["Message queues", "Async processing with Kafka, SQS, RabbitMQ.", "message-queues"],
+    ["Rate limiting", "Token bucket, leaky bucket, sliding window.", "rate-limiting"],
+    ["Monolith vs microservices", "When each makes sense.", "microservices"],
+    ["Indexing", "Faster reads at the cost of writes and storage.", "indexing"],
+    ["Consistent hashing", "Even spread, minimal reshuffling.", "consistent-hashing"],
+    ["Circuit breaker", "Fail fast so failures don't cascade.", "circuit-breaker"],
+    ["Pub/Sub", "Decouple producers from consumers.", "pub-sub"],
+    ["Idempotency", "Make retries safe, especially for money.", "idempotency"],
+  ],
+  phrases: [
+    "\"Let me make sure I understand the scope before I draw anything.\"",
+    "\"I'll start simple and evolve this once the basic flow works.\"",
+    "\"The read:write ratio here is about 100:1, so I'll optimize for reads.\"",
+    "\"This is a single point of failure; here's how I'd remove it.\"",
+    "\"The trade-off is X for Y. Given our requirements I'd pick X.\"",
+    "\"If we had more time, I'd look at…\"",
+  ],
+};
+
+SD.tradeoffs = {
+  pairs: [
+    ["SQL", "ACID, joins, schema", "NoSQL", "horizontal scale, flexible shape"],
+    ["Strong consistency", "always correct", "Eventual consistency", "always available, fast"],
+    ["Synchronous", "simple, immediate answer", "Asynchronous", "resilient, smooths spikes"],
+    ["Vertical scaling", "simple, one box", "Horizontal scaling", "elastic, no ceiling"],
+    ["Push", "real-time, server does work", "Pull (polling)", "simple, client controls load"],
+    ["Latency", "fast single request", "Throughput", "max total work"],
+    ["Normalization", "integrity, no duplication", "Denormalization", "fast reads, duplicated data"],
+    ["Fan-out on write", "fast reads, costly for celebrities", "Fan-out on read", "cheap writes, slower reads"],
+    ["Batch", "efficient, delayed", "Stream", "fresh, more complex"],
+    ["Monolith", "simple to build and run", "Microservices", "independent scale and deploys"],
+  ],
+  sql: ["Strong consistency, ACID transactions", "Structured schema, relationships via joins", "Scales vertically first; sharding is manual work", "Best for: money, orders, inventory, anything multi-row", "Postgres, MySQL, Spanner, CockroachDB"],
+  nosql: ["Tunable or eventual consistency", "Flexible schema, denormalized, access-pattern driven", "Scales horizontally; built for high write throughput", "Best for: feeds, messages, logs, sessions, catalogs", "DynamoDB, Cassandra, MongoDB, Redis, HBase"],
+  pick: [
+    ["Relational", "Postgres, MySQL", "Transactions, joins, moderate scale", "Payments, users, bookings"],
+    ["Key-value", "Redis, DynamoDB", "Lookups by key at huge scale", "Sessions, carts, short links"],
+    ["Wide-column", "Cassandra, HBase, Bigtable", "Massive writes, time-ordered rows", "Chat messages, feeds, metrics"],
+    ["Document", "MongoDB, Firestore", "Nested, evolving records", "Profiles, catalogs, CMS"],
+    ["Search", "Elasticsearch, OpenSearch", "Full-text and faceted queries", "Product and log search"],
+    ["Graph", "Neo4j, Neptune", "Relationship traversal", "Friends-of-friends, fraud rings"],
+    ["Time-series", "Prometheus, InfluxDB, Druid", "Append-only metrics, rollups", "Monitoring, analytics"],
+    ["Object storage", "S3, GCS", "Large immutable blobs", "Photos, video, backups"],
+  ],
+};
+
+SD.numbers = {
+  latency: [
+    ["L1 cache reference", "0.5 ns", 0.5],
+    ["Branch mispredict", "5 ns", 5],
+    ["L2 cache reference", "7 ns", 7],
+    ["Mutex lock/unlock", "100 ns", 100],
+    ["Main memory reference", "100 ns", 100],
+    ["Compress 1 KB (fast codec)", "2 µs", 2000],
+    ["Send 2 KB over 10 Gbps", "~2 µs", 2000],
+    ["Read 1 MB sequentially from memory", "~10 µs", 10000],
+    ["Random SSD read (4 KB)", "~100 µs", 100000],
+    ["Round trip in one datacenter", "500 µs", 500000],
+    ["Read 1 MB sequentially from SSD", "~1 ms", 1000000],
+    ["Disk seek (spinning)", "10 ms", 10000000],
+    ["Read 1 MB sequentially from disk", "~20 ms", 20000000],
+    ["Packet CA → Netherlands → CA", "150 ms", 150000000],
+  ],
+  powers: [["2¹⁰", "Thousand", "1 KB"], ["2²⁰", "Million", "1 MB"], ["2³⁰", "Billion", "1 GB"], ["2⁴⁰", "Trillion", "1 TB"], ["2⁵⁰", "Quadrillion", "1 PB"]],
+  shortcuts: [
+    ["1 day", "≈ 86,400 s ≈ 10⁵ s"],
+    ["1M requests / day", "≈ 12 per second"],
+    ["100M requests / day", "≈ 1,200 per second"],
+    ["1B requests / day", "≈ 12,000 per second"],
+    ["Peak traffic", "≈ 2–3× average"],
+    ["1 year", "≈ 3.15 × 10⁷ s, call it 400 days of buffer"],
+    ["One server (simple API)", "≈ 1k–10k QPS"],
+    ["One Redis node", "≈ 100k+ ops/s"],
+    ["One Postgres primary", "≈ 5k–20k writes/s with care"],
+    ["Char / int / UUID / timestamp", "1–2 B / 4–8 B / 16 B / 8 B"],
+  ],
+  example: [
+    ["Assume", "100M DAU, each posts 2 tweets and reads 100 tweets a day"],
+    ["Writes", "200M / day ÷ 10⁵ ≈ 2,000 tweets/s (peak ~5k)"],
+    ["Reads", "10B / day ÷ 10⁵ ≈ 100,000 reads/s → read-heavy, cache it"],
+    ["Storage", "200M × 300 B ≈ 60 GB/day ≈ 22 TB/year text"],
+    ["Media", "10% have a 500 KB photo → 10 TB/day → object storage + CDN"],
+  ],
+};
+
+SD.apis = {
+  examples: [
+    ["GET", "/users/{id}", "fetch a user's profile"],
+    ["POST", "/users", "create a user"],
+    ["PUT", "/users/{id}", "replace a user's info"],
+    ["PATCH", "/users/{id}", "update some fields"],
+    ["DELETE", "/users/{id}", "remove a user"],
+    ["GET", "/users/{id}/transactions?cursor=…&limit=20", "page through a user's transactions"],
+    ["POST", "/transfers  (Idempotency-Key: …)", "move funds safely on retry"],
+  ],
+  status: [["200 / 201", "OK / Created"], ["202", "Accepted (async job started)"], ["204", "No Content"], ["301 / 302", "Moved permanently / temporarily"], ["304", "Not Modified (cache)"], ["400", "Bad request"], ["401 / 403", "Not signed in / not allowed"], ["404", "Not found"], ["409", "Conflict (seat taken, version mismatch)"], ["429", "Too many requests"], ["500 / 503", "Server error / unavailable"]],
+  styles: [
+    ["REST", "Resources + HTTP verbs, cacheable, universal", "Public APIs, CRUD"],
+    ["gRPC", "Protobuf over HTTP/2, typed, streaming, fast", "Service-to-service"],
+    ["GraphQL", "Client asks for exactly the fields it needs", "Many clients, nested data"],
+    ["WebSocket", "Persistent two-way connection", "Chat, games, collab"],
+    ["Webhooks", "Server calls you when something happens", "Payments, integrations"],
+  ],
+  pagination: [
+    ["Offset", "?page=3&limit=20", "Simple, jump to page N; slow on deep pages and skips/duplicates when rows shift."],
+    ["Cursor", "?cursor=eyJpZCI6…&limit=20", "Stable and fast (WHERE id < last_seen); can't jump to an arbitrary page. Use for feeds."],
+  ],
+};
+
+SD.resources = [
+  ["Grokking the System Design Interview", "https://www.educative.io/courses/grokking-the-system-design-interview", "Educative course: the classic problem set"],
+  ["Hello Interview: System Design in a Hurry", "https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction", "Free, practical, interview-shaped"],
+  ["Timing & pacing doc", "https://docs.google.com/document/d/14-XbOU3QG7b891oAucMP_t0QMZ6_U0ALQhVluPFrsVw/edit?usp=sharing", "How to budget the 45 minutes"],
+  ["System design walkthrough (YouTube)", "https://www.youtube.com/watch?v=iYIjJ7utdDI", "Video"],
+  ["Pramp: free live mock interviews", "https://www.pramp.com/dev/uc-system-design", "Practice with a real person"],
+  ["Excalidraw", "https://excalidraw.com/", "Whiteboard to practice drawing the formula"],
+  ["The System Design Primer", "https://github.com/donnemartin/system-design-primer", "Free, huge, on GitHub"],
+  ["Designing Data-Intensive Applications", "https://dataintensive.net/", "The book (Kleppmann) for the why behind it all"],
+  ["ByteByteGo", "https://bytebytego.com/", "Alex Xu's diagrams and newsletter"],
+];
