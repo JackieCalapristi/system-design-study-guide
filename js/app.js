@@ -33,6 +33,12 @@
   const stats = (items) => `<div class="stats">${items.map(([n, l, s]) => `<div class="stat"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div>${s ? `<div class="s">${esc(s)}</div>` : ""}</div>`).join("")}${spikes}</div>`;
   const apiList = (rows) => `<ul class="api">${rows.map(([v, p, d]) => `<li><span class="verb ${esc(v)}">${esc(v)}</span><span class="path">${esc(p)}</span><span class="desc">${esc(d)}</span></li>`).join("")}</ul>`;
 
+  const videoCard = ([id, title, channel, kind]) => `<a class="video" href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">
+      <div class="thumb"><img src="https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg" alt="" loading="lazy"><span class="play">▶</span></div>
+      <div class="vbody"><span class="chip ${kind === "mock" ? "orange" : "yellow"}">${kind === "mock" ? "Mock interview" : "Walkthrough"}</span><b>${esc(title)}</b><span class="muted">${esc(channel)} ↗</span></div></a>`;
+  const videoGrid = (list) => `<div class="videos">${list.map(videoCard).join("")}</div>`;
+  const allVideos = () => Object.values(SD.videos).flat().filter((v, i, a) => a.findIndex((x) => x[0] === v[0]) === i);
+
   const problemRows = (list) => `<table class="table"><thead><tr><th class="num">#</th><th>Problem</th><th class="hide-sm">Type</th><th class="hide-sm">Difficulty</th><th>Status</th></tr></thead><tbody>
     ${list.map((p, i) => `<tr data-href="#/p/${p.id}"><td class="num">${String(i + 1).padStart(2, "0")}</td><td><a class="t" href="#/p/${p.id}" style="text-decoration:none">${esc(p.name)}</a><span class="aka">${esc(p.aka)}</span></td><td class="hide-sm">${chip(p.cat)}</td><td class="hide-sm">${dots(p.level)} <span class="muted" style="font-size:13px">${levelName(p.level)}</span></td><td>${statusChip(state.problems[p.id])}</td></tr>`).join("")}
   </tbody></table>`;
@@ -48,6 +54,7 @@
     numbers: ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
     api: ic('<path d="M8 6 2 12l6 6M16 6l6 6-6 6"/>'),
     toolbox: ic('<rect x="2" y="8" width="20" height="12"/><path d="M8 8V5h8v3M2 13h20"/>'),
+    play: ic('<rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>'),
     list: ic('<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>'),
     resources: ic('<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4h12"/>'),
     storage: ic('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'),
@@ -73,6 +80,7 @@
       ${link("#/toolbox", "toolbox", "Toolbox", "toolbox")}
       <div class="nav-label">Problems</div>
       ${link("#/problems", "problems", "All problems", "list", SD.problems.length)}
+      ${link("#/watch", "watch", "Watch it done", "play", allVideos().length)}
       ${SD.categories.map((c) => link(`#/c/${c.id}`, "cat:" + c.id, c.short, c.id, probsIn(c.id).length)).join("")}
       <div class="nav-label">More</div>
       ${link("#/resources", "resources", "Resources", "resources")}`;
@@ -152,7 +160,9 @@
       </div>
       ${sectionHead("Key patterns to have ready", "03")}
       <div class="grid three">${F.patterns.map(([n, d, id]) => `<a class="concept" href="#/concepts/${id}"><div class="body"><h3>${esc(n)}</h3><p>${esc(d)}</p></div></a>`).join("")}</div>
-      ${sectionHead("Diagram legend", "04")}
+      ${sectionHead("Watch before your first practice run", "04")}
+      ${videoGrid(SD.generalVideos)}
+      ${sectionHead("Diagram legend", "05")}
       ${diagramCard("Every diagram uses these shapes", {
         nodes: [
           { id: "a", t: "client", c: 0, r: 0, label: "Client" }, { id: "b", t: "lb", c: 1, r: 0, label: "Load balancer" }, { id: "c", t: "service", c: 2, r: 0, label: "Service" }, { id: "d", t: "worker", c: 3, r: 0, label: "Workers" }, { id: "e", t: "external", c: 4, r: 0, label: "Third party" },
@@ -280,7 +290,7 @@
     <div style="margin-top:26px">${problemRows(SD.categories.flatMap((c) => probsIn(c.id)))}</div>
     ${sectionHead("More practice prompts")}
     <p class="muted" style="margin-top:-6px">No full write-up: try them cold, then check against the hint.</p>
-    <div class="grid auto">${SD.practice.map(([n, h, cat]) => `<details class="card"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center"><h3 style="margin:0">${esc(n)}</h3>${chip(cat)}</summary><p style="font-size:14.5px;margin:12px 0 0">${esc(h)}</p></details>`).join("")}</div>`;
+    <div class="grid auto">${SD.practice.map(([n, h, cat]) => `<details class="card"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center"><h3 style="margin:0">${esc(n)}</h3>${chip(cat)}</summary><p style="font-size:14.5px;margin:12px 0 0">${esc(h)}</p>${SD.practiceVideos[n] ? `<a href="https://www.youtube.com/watch?v=${esc(SD.practiceVideos[n][0])}" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;font-weight:600;font-size:14px">▶ ${esc(SD.practiceVideos[n][1])} · ${esc(SD.practiceVideos[n][2])} ↗</a>` : ""}</details>`).join("")}</div>`;
 
   views.category = (catId) => {
     const c = catById[catId];
@@ -305,7 +315,7 @@
       ${eyebrow(c.name)}
       <div class="page-head">
         <div><h1>${esc(p.name)}</h1><p class="muted" style="margin:10px 0 0">Also asked as: ${esc(p.aka)} · ${dots(p.level)} ${levelName(p.level)}</p></div>
-        <button class="btn ${state.problems[p.id] ? "done" : ""}" data-toggle="problems:${p.id}">${state.problems[p.id] ? "✓ Studied" : "Mark as studied"}</button>
+        <div style="display:flex;gap:16px;flex-wrap:wrap">${SD.videos[p.id] ? `<button class="btn ghost" data-scroll="watch">▶ Watch it done</button>` : ""}<button class="btn ${state.problems[p.id] ? "done" : ""}" data-toggle="problems:${p.id}">${state.problems[p.id] ? "✓ Studied" : "Mark as studied"}</button></div>
       </div>
       <div class="tabs">${siblings.map((s) => `<a href="#/p/${s.id}" class="${s.id === p.id ? "active" : ""}">${esc(s.name)}${state.problems[s.id] ? '<span class="tick">✓</span>' : ""}</a>`).join("")}</div>
       <div class="tldr"><b>CHEAT SHEET</b>${esc(p.tldr)}</div>
@@ -336,7 +346,26 @@
         <div class="card"><h3>Trade-offs to name</h3>${p.trade.map(([t, b]) => `<p style="margin:0 0 12px;font-size:15px"><b>${esc(t)}.</b> ${esc(b)}</p>`).join("")}</div>
         <div class="card" style="background:#fffbe0"><h3>Follow-ups they'll ask</h3>${ticks(p.follow, "yellow")}</div>
       </div>
+      ${SD.videos[p.id] ? `<div id="watch">${sectionHead("Watch it done", "05")}</div><p class="muted" style="margin-top:-6px">Pause after requirements and try the rest yourself, then compare.</p>${videoGrid(SD.videos[p.id])}` : ""}
       ${pager(prev && ["#/p/" + prev.id, prev.name], next && ["#/p/" + next.id, next.name])}`;
+  };
+
+  views.watch = (kind) => {
+    const groups = SD.categories.map((c) => [c, probsIn(c.id).filter((p) => SD.videos[p.id])]).filter(([, ps]) => ps.length);
+    const total = allVideos().length, mocks = allVideos().filter((v) => v[3] === "mock").length;
+    const keep = (v) => !kind || v[3] === kind;
+    return `
+      ${eyebrow("See what good looks like")}
+      <div class="page-head"><h1>Watch It Done</h1></div>
+      <p class="lede">${total} videos of people working these exact problems out loud. Mock interviews show the back-and-forth with an interviewer; walkthroughs show one person pacing a full answer. Try pausing after the requirements and finishing the design yourself.</p>
+      <div class="tabs"><a href="#/watch" class="${!kind ? "active" : ""}">All · ${total}</a><a href="#/watch?k=mock" class="${kind === "mock" ? "active" : ""}">Mock interviews · ${mocks}</a><a href="#/watch?k=walkthrough" class="${kind === "walkthrough" ? "active" : ""}">Walkthroughs · ${total - mocks}</a></div>
+      ${!kind || kind === "walkthrough" ? `${sectionHead("Start here")}${videoGrid(SD.generalVideos)}` : ""}
+      ${groups.map(([c, ps]) => {
+        const rows = ps.map((p) => [p, SD.videos[p.id].filter(keep)]).filter(([, vs]) => vs.length);
+        if (!rows.length) return "";
+        return `${sectionHead(c.name)}${rows.map(([p, vs]) => `<div class="watch-row"><a href="#/p/${p.id}" class="watch-name"><b>${esc(p.name)}</b><span class="muted">${esc(p.aka)}</span><span class="mono" style="font-size:12px">Read the cheat sheet →</span></a>${videoGrid(vs)}</div>`).join("")}`;
+      }).join("")}
+      <p class="foot">Links open on YouTube. Titles and channels were checked against YouTube in December 2026; videos can be taken down.</p>`;
   };
 
   views.resources = () => `
@@ -395,6 +424,7 @@
     else if (a === "problems") { html = views.problems(); active = "problems"; title = "All problems"; }
     else if (a === "c") { html = views.category(b); active = "cat:" + b; title = catById[b]?.name; }
     else if (a === "p") { html = views.problem(b); active = probById[b] ? "cat:" + probById[b].cat : ""; title = probById[b]?.name; }
+    else if (a === "watch") { html = views.watch(params.get("k")); active = "watch"; title = "Watch it done"; }
     else if (a === "resources") { html = views.resources(); active = "resources"; title = "Resources"; }
     else if (a === "search") { html = views.search(params.get("q") || ""); active = ""; title = "Search"; }
     else { html = views.notFound(); }
@@ -416,6 +446,8 @@
       const y = window.scrollY; route(); window.scrollTo(0, y);
       return;
     }
+    const sc = e.target.closest("[data-scroll]");
+    if (sc) { document.getElementById(sc.dataset.scroll)?.scrollIntoView({ behavior: "smooth" }); return; }
     if (e.target.closest("[data-reset-check]")) { state.checklist = {}; save(); route(); return; }
     if (e.target.closest(".menu-btn")) { document.body.classList.toggle("nav-open"); return; }
     const tr = e.target.closest("tr[data-href]");
