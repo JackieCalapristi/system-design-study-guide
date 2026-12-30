@@ -1,4 +1,4 @@
-/* Drawn to Scale: hash-routed single page app. No build step. */
+/* System Design Study Guide: hash-routed single page app. No build step. */
 (function () {
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -432,7 +432,7 @@
     $("#page").innerHTML = html;
     $("#nav").innerHTML = navHtml(active);
     $("#me").innerHTML = meHtml();
-    document.title = (title ? title + " · " : "") + "Drawn to Scale";
+    document.title = (title ? title + " · " : "") + "System Design Study Guide";
     document.body.classList.remove("nav-open");
     if (!location.hash.includes("search")) window.scrollTo(0, 0);
   }

@@ -1,4 +1,4 @@
-# Drawn to Scale
+# System Design Study Guide
 
 A diagram-first system design interview study guide: 31 problem walkthroughs, 21 building blocks, 8 recurring patterns, and cheat sheets for trade-offs, numbers, APIs and tooling.
 
