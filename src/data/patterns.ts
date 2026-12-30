@@ -1,7 +1,7 @@
 /* Recurring patterns (the shapes that show up across many problems) and the toolbox of key technologies. */
-window.SD = window.SD || {};
+import type { Pattern, Tool } from '../types';
 
-SD.patterns = [
+export const patterns: Pattern[] = [
   {
     id: "realtime-updates", name: "Pushing Real-time Updates",
     when: "Users need to see changes made by someone else without refreshing: chat, live comments, prices, collaborative docs.",
@@ -68,7 +68,7 @@ SD.patterns = [
   },
 ];
 
-SD.toolbox = [
+export const toolbox: Tool[] = [
   { area: "Core database", pick: "Postgres or DynamoDB", why: "Know one relational and one NoSQL store well enough to defend: transactions, indexes, partition keys, limits.", alts: "MySQL, Cassandra, MongoDB, Spanner", concept: "sharding" },
   { area: "Cache", pick: "Redis", why: "Cache, counters, sorted sets (leaderboards), pub/sub, geo, rate limits, locks with SET NX + TTL.", alts: "Memcached", concept: "caching" },
   { area: "Blob storage", pick: "S3", why: "Pre-signed URLs, multipart upload, lifecycle tiers, event notifications.", alts: "GCS, Azure Blob", concept: "blob-storage" },

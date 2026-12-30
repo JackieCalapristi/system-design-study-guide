@@ -1,8 +1,7 @@
 /* Problems: Messaging & Real-time, Search & Ranking. */
-window.SD = window.SD || {};
-SD.problems = SD.problems || [];
+import type { Problem } from '../types';
 
-SD.problems.push(
+export const problemsB: Problem[] = [
   {
     id: "chat", name: "Chat (WhatsApp)", cat: "realtime", level: 2, aka: "Messenger, Slack, iMessage",
     tldr: "Clients hold WebSockets to stateless-ish gateways; a session registry maps user → gateway; messages are persisted per conversation in a wide-column store and delivered (or queued for offline users) with acks.",
@@ -173,4 +172,4 @@ SD.problems.push(
     trade: [["Stream only vs stream + batch", "Batch reconciliation catches stream bugs and late events: worth it when money depends on the number."]],
     follow: ["Late-arriving events?", "Click fraud detection?"],
   }
-);
+];

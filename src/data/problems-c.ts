@@ -1,8 +1,7 @@
 /* Problems: Location & Maps, Commerce & Money, Infrastructure & Platform. */
-window.SD = window.SD || {};
-SD.problems = SD.problems || [];
+import type { Practice, Problem } from '../types';
 
-SD.problems.push(
+export const problemsC: Problem[] = [
   {
     id: "yelp", name: "Nearby Places (Yelp)", cat: "location", level: 2, aka: "Google Places, proximity service",
     tldr: "Places barely move, so index them by geohash (or a quadtree held in memory), search the user's cell and its neighbors, then filter by distance and rank; reviews live in a normal DB.",
@@ -224,10 +223,10 @@ SD.problems.push(
     trade: [["Polling vs push", "Polling every second is simple and fine for a few seconds of wait."]],
     follow: ["Live contest leaderboard?", "Plagiarism detection?"],
   }
-);
+];
 
 /* Extra prompts to practice with the same toolkit, no full write-up. */
-SD.practice = [
+export const practice: Practice[] = [
   ["Tinder", "Swipes are writes; matches need a check for the reverse swipe (atomic, per pair). Proximity search for the deck.", "location"],
   ["Strava", "GPS points from devices during an activity, offline buffering, aggregate stats and leaderboards per segment.", "location"],
   ["Robinhood", "Fan out live price ticks to many clients (SSE), orders routed to an exchange with idempotency and order state machines.", "commerce"],
