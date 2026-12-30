@@ -1,9 +1,8 @@
 /* Problems: Storage & Sharing, Social & Media.
    Each: id, name, cat, level (1–3), aka, tldr, fr, nfr, est, api, data, diagram, flow, dives, trade, follow */
-window.SD = window.SD || {};
-SD.problems = SD.problems || [];
+import type { Problem } from '../types';
 
-SD.problems.push(
+export const problemsA: Problem[] = [
   {
     id: "url-shortener", name: "URL Shortener", cat: "storage", level: 1, aka: "TinyURL, bit.ly",
     tldr: "A read-heavy key-value lookup. Generate short unique keys ahead of time, store key → long URL, and cache the hot 20% so redirects never touch the DB.",
@@ -147,4 +146,4 @@ SD.problems.push(
     trade: [["Pre-transcode everything vs on-demand", "Rarely watched videos may only get a couple of renditions until they become popular."]],
     follow: ["Live streaming changes?", "How do you prevent duplicate uploads (fingerprinting)?"],
   }
-);
+];

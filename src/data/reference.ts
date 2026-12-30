@@ -1,7 +1,7 @@
 /* Framework, trade-offs, numbers, API patterns, resources. */
-window.SD = window.SD || {};
+import type { Apis, Category, Framework, Numbers, Resource, Tradeoffs } from '../types';
 
-SD.categories = [
+export const categories: Category[] = [
   { id: "storage", name: "Storage & Sharing", short: "Storage", color: "pink", blurb: "Store bytes and hand them back fast: short links, pastes, files, raw key-value." },
   { id: "social", name: "Social & Media", short: "Social", color: "orange", blurb: "Timelines, photos, video: read-heavy fan-out problems with celebrity hot spots." },
   { id: "realtime", name: "Messaging & Real-time", short: "Real-time", color: "yellow", blurb: "Persistent connections, presence, ordering and delivery guarantees." },
@@ -11,7 +11,7 @@ SD.categories = [
   { id: "infra", name: "Infrastructure & Platform", short: "Infra", color: "yellow", blurb: "The building blocks themselves, designed as systems: limiters, caches, queues, schedulers." },
 ];
 
-SD.framework = {
+export const framework: Framework = {
   formula: {
     title: "The formula",
     nodes: [
@@ -80,7 +80,7 @@ SD.framework = {
   ],
 };
 
-SD.tradeoffs = {
+export const tradeoffs: Tradeoffs = {
   pairs: [
     ["SQL", "ACID, joins, schema", "NoSQL", "horizontal scale, flexible shape"],
     ["Strong consistency", "always correct", "Eventual consistency", "always available, fast"],
@@ -107,7 +107,7 @@ SD.tradeoffs = {
   ],
 };
 
-SD.numbers = {
+export const numbers: Numbers = {
   latency: [
     ["L1 cache reference", "0.5 ns", 0.5],
     ["Branch mispredict", "5 ns", 5],
@@ -146,7 +146,7 @@ SD.numbers = {
   ],
 };
 
-SD.apis = {
+export const apis: Apis = {
   examples: [
     ["GET", "/users/{id}", "fetch a user's profile"],
     ["POST", "/users", "create a user"],
@@ -170,7 +170,7 @@ SD.apis = {
   ],
 };
 
-SD.resources = [
+export const resources: Resource[] = [
   ["Grokking the System Design Interview", "https://www.educative.io/courses/grokking-the-system-design-interview", "Educative course: the classic problem set"],
   ["Hello Interview: System Design in a Hurry", "https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction", "Free, practical, interview-shaped"],
   ["Timing & pacing doc", "https://docs.google.com/document/d/14-XbOU3QG7b891oAucMP_t0QMZ6_U0ALQhVluPFrsVw/edit?usp=sharing", "How to budget the 45 minutes"],

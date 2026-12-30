@@ -1,8 +1,8 @@
 /* YouTube walkthroughs and mock interviews, checked against YouTube's oEmbed API (Dec 2026).
    kind: "mock" = a real or staged interviewer + candidate session; "walkthrough" = one person solving it interview-style. */
-window.SD = window.SD || {};
+import type { PracticeVideo, Video } from '../types';
 
-SD.videos = {
+export const videos: Record<string, Video[]> = {
   "url-shortener": [["iUU4O1sWtJA", "Beginner System Design Interview: Design Bitly", "Hello Interview", "walkthrough"], ["_TsJizByBvE", "URL Shortener System Design | Pastebin System Design", "Design Gurus (Grokking)", "walkthrough"]],
   "pastebin": [["_TsJizByBvE", "URL Shortener System Design | Pastebin System Design", "Design Gurus (Grokking)", "walkthrough"]],
   "dropbox": [["_UZ1ngy-kOI", "Design Dropbox or Google Drive", "Hello Interview", "walkthrough"]],
@@ -37,13 +37,13 @@ SD.videos = {
 };
 
 /* For the "More practice" prompts. */
-SD.practiceVideos = {
+export const practiceVideos: Record<string, PracticeVideo> = {
   "Tinder": ["18Fg5Akhkqw", "Design Tinder", "Hello Interview"],
   "ChatGPT": ["I9-PUPYZyiw", "Design ChatGPT: Mock Interview (with eBay EM)", "Exponent"],
 };
 
 /* Before you start. */
-SD.generalVideos = [
+export const generalVideos: Video[] = [
   ["Ru54dxzCyD0", "How to Prepare for System Design Interviews", "Hello Interview", "walkthrough"],
   ["Rd_2oviGqnA", "8 Patterns to Pass Your System Design Interview", "Hello Interview", "walkthrough"],
 ];

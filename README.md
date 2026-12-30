@@ -6,22 +6,26 @@ Inspired by Grokking the System Design Interview, Hello Interview's *System Desi
 
 ## Run it
 
-It's a static page with no build step. Either open `index.html` directly, or serve the folder:
+Built with TypeScript and Vite. Install once, then start the dev server:
 
 ```bash
-python3 -m http.server 4337
+npm install
+npm run dev
 ```
 
-Then visit http://localhost:4337. Study progress is saved in your browser's localStorage.
+`npm run check` type-checks everything (the content included) and `npm run build` writes the site to `dist/`.
+
+Study progress is saved in your browser's localStorage. Pushing to `main` builds and deploys to GitHub Pages.
 
 ## Layout
 
 - `index.html`: the app shell
 - `css/styles.css`: the visual system (white paper, ink borders, offset shadows, orange / pink / yellow / mint)
-- `js/diagram.js`: a small box-and-arrow renderer. Diagrams are plain data: nodes on a column/row grid, plus edges
-- `js/data/`: all content (`problems-*.js`, `concepts.js`, `patterns.js`, `reference.js`)
-- `js/app.js`: the hash router and views
+- `src/diagram.ts`: a small box-and-arrow renderer. Diagrams are plain data: nodes on a column/row grid, plus edges
+- `src/types.ts`: the shape of every problem, concept and cheat sheet
+- `src/data/`: all content (`problems-*.ts`, `concepts.ts`, `patterns.ts`, `reference.ts`, `videos.ts`)
+- `src/main.ts`: the hash router and views
 
 ## Adding a problem
 
-Push an object onto `SD.problems` in one of the `js/data/problems-*.js` files with `id`, `name`, `cat`, `level`, `aka`, `tldr`, `fr`, `nfr`, `est`, `api`, `data`, `diagram`, `flow`, `dives`, `trade` and `follow`. It shows up in the nav, the tables and search automatically.
+Add an object to the array in one of the `src/data/problems-*.ts` files with `id`, `name`, `cat`, `level`, `aka`, `tldr`, `fr`, `nfr`, `est`, `api`, `data`, `diagram`, `flow`, `dives`, `trade` and `follow`. The `Problem` type in `src/types.ts` flags anything missing. It shows up in the nav, the tables and search automatically.
